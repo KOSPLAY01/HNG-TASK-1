@@ -16,8 +16,27 @@ app.use(express.json());
 app.use(morgan("dev"));
 app.use(cors());
 
-// ---------------------- UTILITIES ----------------------
+// ====================== DATABASE SETUP ======================
+async function initDB() {
+  const createTableQuery = `
+    CREATE TABLE IF NOT EXISTS strings (
+      id TEXT PRIMARY KEY,
+      value TEXT UNIQUE NOT NULL,
+      length INTEGER NOT NULL,
+      is_palindrome BOOLEAN NOT NULL,
+      unique_characters INTEGER NOT NULL,
+      word_count INTEGER NOT NULL,
+      sha256_hash TEXT NOT NULL,
+      character_frequency_map JSONB NOT NULL,
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+  `;
+  await pool.query(createTableQuery);
+  console.log("✅ Database initialized");
+}
+initDB();
 
+// ====================== UTILITIES ======================
 function computeProperties(value) {
   const length = [...value].length;
   const normalized = value.toLowerCase().replace(/\s+/g, "");
@@ -39,31 +58,23 @@ function computeProperties(value) {
   };
 }
 
-// ---------------------- NATURAL LANGUAGE PARSER ----------------------
-
+// ====================== NLP PARSER ======================
 function parseNaturalLanguageQuery(q) {
   const original = q;
   q = q.toLowerCase().trim();
   const parsed = {};
 
-  // Detect “single word”, “one-word”
   if (/\b(single word|one word|one-word)\b/.test(q)) parsed.word_count = 1;
+  if (/\bpalindrom(e|es|ic)?\b/.test(q)) parsed.is_palindrome = true;
 
-  // Detect “palindrome” or “palindromes”
-  if (/\bpalindrom(e|es)?\b/.test(q)) parsed.is_palindrome = true;
-
-  // Detect “longer than X characters”
   const longerMatch = q.match(/longer than (\d+) characters?/);
   if (longerMatch) parsed.min_length = Number(longerMatch[1]) + 1;
 
-  // Detect “contain letter” or “containing letter”
   const containsMatch = q.match(/contain(?:ing|s)? (?:the )?letter '?([a-z])'?/);
   if (containsMatch) parsed.contains_character = containsMatch[1];
 
-  // Detect “first vowel”
   if (/first vowel/.test(q)) parsed.contains_character = "a";
 
-  // Detect “two words”, “three words”
   const wordWord = q.match(/\b(one|two|three|four|five)\b words?/);
   if (wordWord) {
     const map = { one: 1, two: 2, three: 3, four: 4, five: 5 };
@@ -74,20 +85,21 @@ function parseNaturalLanguageQuery(q) {
   return { original, parsed_filters: parsed };
 }
 
-// ---------------------- ROUTES ----------------------
+// ====================== ROUTES ======================
 
-// ✅ NLP ROUTE FIRST (so it’s not captured by /:value)
-app.get("/api/strings/filter-by-natural-language", async (req, res) => {
+// ✅ NLP FILTER FIRST
+app.get("/strings/filter-by-natural-language", async (req, res) => {
   const { query: q } = req.query;
   if (!q) return res.status(400).json({ error: "query is required" });
 
   const interpreted = parseNaturalLanguageQuery(q);
-  if (!interpreted) return res.status(400).json({ error: "Unable to parse natural language query" });
+  if (!interpreted)
+    return res.status(400).json({ error: "Unable to parse natural language query" });
 
+  const pf = interpreted.parsed_filters;
   let queryStr = "SELECT * FROM strings WHERE 1=1";
   const params = [];
   let idx = 1;
-  const pf = interpreted.parsed_filters;
 
   if (pf.is_palindrome !== undefined) {
     queryStr += ` AND is_palindrome = $${idx++}`;
@@ -111,29 +123,37 @@ app.get("/api/strings/filter-by-natural-language", async (req, res) => {
   }
 
   const { rows } = await pool.query(queryStr, params);
-  return res.json({ data: rows, count: rows.length, interpreted_query: interpreted });
+  return res.json({
+    data: rows,
+    count: rows.length,
+    interpreted_query: interpreted,
+  });
 });
 
-// ---------------------- CREATE STRING ----------------------
-
+// ====================== POST /strings ======================
 app.post(
-  "/api/strings",
+  "/strings",
   body("value").exists().withMessage("value is required").isString().withMessage("value must be a string"),
   async (req, res) => {
     const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
 
     const { value } = req.body;
-    if (typeof value !== "string") return res.status(422).json({ error: "value must be a string" });
+    if (typeof value !== "string")
+      return res.status(422).json({ error: "value must be a string" });
 
     const props = computeProperties(value);
+    const check = await pool.query("SELECT * FROM strings WHERE id = $1", [
+      props.sha256_hash,
+    ]);
+    if (check.rows.length > 0)
+      return res.status(409).json({ error: "String already exists" });
 
-    // Check if exists
-    const check = await pool.query("SELECT * FROM strings WHERE id = $1", [props.sha256_hash]);
-    if (check.rows.length > 0) return res.status(409).json({ error: "String already exists" });
-
-    const insert =
-      "INSERT INTO strings (id, value, length, is_palindrome, unique_characters, word_count, sha256_hash, character_frequency_map) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *";
+    const insert = `
+      INSERT INTO strings (id, value, length, is_palindrome, unique_characters, word_count, sha256_hash, character_frequency_map)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *;
+    `;
     const values = [
       props.sha256_hash,
       value,
@@ -156,10 +176,9 @@ app.post(
   }
 );
 
-// ---------------------- GET ALL STRINGS ----------------------
-
+// ====================== GET /strings (LIST + FILTERS) ======================
 app.get(
-  "/api/strings",
+  "/strings",
   query("is_palindrome").optional().isBoolean().toBoolean(),
   query("min_length").optional().isInt({ min: 0 }).toInt(),
   query("max_length").optional().isInt({ min: 0 }).toInt(),
@@ -167,7 +186,8 @@ app.get(
   query("contains_character").optional().isString().isLength({ min: 1, max: 1 }),
   async (req, res) => {
     const errors = validationResult(req);
-    if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
+    if (!errors.isEmpty())
+      return res.status(400).json({ errors: errors.array() });
 
     let queryStr = "SELECT * FROM strings WHERE 1=1";
     const params = [];
@@ -197,17 +217,21 @@ app.get(
     }
 
     const { rows } = await pool.query(queryStr, params);
-    return res.json({ data: rows, count: rows.length, filters_applied: req.query });
+    return res.json({
+      data: rows,
+      count: rows.length,
+      filters_applied: req.query,
+    });
   }
 );
 
-// ---------------------- GET SPECIFIC STRING ----------------------
-
-app.get("/api/strings/:value", async (req, res) => {
+// ====================== GET /strings/:value ======================
+app.get("/strings/:value", async (req, res) => {
   const value = decodeURIComponent(req.params.value);
   const hash = crypto.createHash("sha256").update(value).digest("hex");
   const { rows } = await pool.query("SELECT * FROM strings WHERE id = $1", [hash]);
-  if (rows.length === 0) return res.status(404).json({ error: "String not found" });
+  if (rows.length === 0)
+    return res.status(404).json({ error: "String not found" });
 
   const s = rows[0];
   return res.json({
@@ -225,19 +249,19 @@ app.get("/api/strings/:value", async (req, res) => {
   });
 });
 
-// ---------------------- DELETE STRING ----------------------
-
-app.delete("/api/strings/:value", async (req, res) => {
+// ====================== DELETE /strings/:value ======================
+app.delete("/strings/:value", async (req, res) => {
   const value = decodeURIComponent(req.params.value);
   const hash = crypto.createHash("sha256").update(value).digest("hex");
   const del = await pool.query("DELETE FROM strings WHERE id = $1 RETURNING *", [hash]);
-  if (del.rowCount === 0) return res.status(404).json({ error: "String not found" });
+  if (del.rowCount === 0)
+    return res.status(404).json({ error: "String not found" });
   return res.status(204).send();
 });
 
-// ---------------------- HEALTH CHECK ----------------------
-
+// ====================== HEALTH CHECK ======================
 app.get("/", (req, res) => res.send({ status: "ok" }));
 
+// ====================== SERVER START ======================
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`🚀 String Analyzer running on port ${PORT}`));
