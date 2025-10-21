@@ -1,0 +1,648 @@
+{
+  "info": {
+    "_postman_id": "string-api-collection",
+    "name": "String Properties API Collection",
+    "description": "Postman collection for the Express.js String Properties API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"status\": \"ok\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "POST Create String - Success",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response has id\", function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"value\": \"racecar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/strings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"]
+        }
+      },
+      "response": [
+        {
+          "name": "Created",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"racecar\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/strings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n  \"value\": \"racecar\",\n  \"properties\": {\n    \"length\": 7,\n    \"is_palindrome\": true,\n    \"unique_characters\": 4,\n    \"word_count\": 1,\n    \"sha256_hash\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n    \"character_frequency_map\": {\n      \"r\": 2,\n      \"a\": 2,\n      \"c\": 2,\n      \"e\": 1\n    }\n  },\n  \"created_at\": \"2025-10-21T00:00:00Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "POST Create String - Validation Error",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"invalid\": \"field\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/strings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"]
+        }
+      },
+      "response": [
+        {
+          "name": "Bad Request",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invalid\": \"field\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/strings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"errors\": [\n    {\n      \"value\": {\n        \"invalid\": \"field\"\n      },\n      \"msg\": \"value is required\",\n      \"param\": \"value\",\n      \"location\": \"body\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "POST Create String - Already Exists",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"value\": \"racecar\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/strings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"]
+        }
+      },
+      "response": [
+        {
+          "name": "Conflict",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"racecar\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/strings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"]
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"String already exists\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET String by Value - Success",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/racecar",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "racecar"]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/racecar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "racecar"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n  \"value\": \"racecar\",\n  \"properties\": {\n    \"length\": 7,\n    \"is_palindrome\": true,\n    \"unique_characters\": 4,\n    \"word_count\": 1,\n    \"sha256_hash\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n    \"character_frequency_map\": {\n      \"r\": 2,\n      \"a\": 2,\n      \"c\": 2,\n      \"e\": 1\n    }\n  },\n  \"created_at\": \"2025-10-21T00:00:00Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET String by Value - Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/nonexistent",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "nonexistent"]
+        }
+      },
+      "response": [
+        {
+          "name": "Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "nonexistent"]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"String not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET List Strings - No Filters",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"value\": \"racecar\",\n      \"length\": 7,\n      \"is_palindrome\": true,\n      \"unique_characters\": 4,\n      \"word_count\": 1,\n      \"sha256_hash\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"character_frequency_map\": {\n        \"r\": 2,\n        \"a\": 2,\n        \"c\": 2,\n        \"e\": 1\n      },\n      \"created_at\": \"2025-10-21T00:00:00Z\"\n    }\n  ],\n  \"count\": 1,\n  \"filters_applied\": {}\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET List Strings - With Filters (Palindrome)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings?is_palindrome=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"],
+          "query": [
+            {
+              "key": "is_palindrome",
+              "value": "true"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings?is_palindrome=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"],
+              "query": [
+                {
+                  "key": "is_palindrome",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"value\": \"racecar\",\n      \"length\": 7,\n      \"is_palindrome\": true,\n      \"unique_characters\": 4,\n      \"word_count\": 1,\n      \"sha256_hash\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"character_frequency_map\": {\n        \"r\": 2,\n        \"a\": 2,\n        \"c\": 2,\n        \"e\": 1\n      },\n      \"created_at\": \"2025-10-21T00:00:00Z\"\n    }\n  ],\n  \"count\": 1,\n  \"filters_applied\": {\n    \"is_palindrome\": \"true\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET List Strings - Filter Validation Error",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings?min_length=abc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings"],
+          "query": [
+            {
+              "key": "min_length",
+              "value": "abc"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings?min_length=abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings"],
+              "query": [
+                {
+                  "key": "min_length",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"errors\": [\n    {\n      \"value\": \"abc\",\n      \"msg\": \"invalid type\",\n      \"param\": \"min_length\",\n      \"location\": \"query\"\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET Natural Language Filter - Success",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/filter-by-natural-language?query=single%20word%20palindromes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "filter-by-natural-language"],
+          "query": [
+            {
+              "key": "query",
+              "value": "single word palindromes"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/filter-by-natural-language?query=single%20word%20palindromes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "filter-by-natural-language"],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "single word palindromes"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"value\": \"racecar\",\n      \"length\": 7,\n      \"is_palindrome\": true,\n      \"unique_characters\": 4,\n      \"word_count\": 1,\n      \"sha256_hash\": \"e00f9ef51a95f6e854862eed28dc0f1a68f154d9f75ddd841ab00de6ede9209b\",\n      \"character_frequency_map\": {\n        \"r\": 2,\n        \"a\": 2,\n        \"c\": 2,\n        \"e\": 1\n      },\n      \"created_at\": \"2025-10-21T00:00:00Z\"\n    }\n  ],\n  \"count\": 1,\n  \"interpreted_query\": {\n    \"original\": \"single word palindromes\",\n    \"parsed_filters\": {\n      \"word_count\": 1,\n      \"is_palindrome\": true\n    }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET Natural Language Filter - Missing Query",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/filter-by-natural-language",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "filter-by-natural-language"]
+        }
+      },
+      "response": [
+        {
+          "name": "Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/filter-by-natural-language",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "filter-by-natural-language"]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"query is required\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "GET Natural Language Filter - Unparsable",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/filter-by-natural-language?query=invalid query",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "filter-by-natural-language"],
+          "query": [
+            {
+              "key": "query",
+              "value": "invalid query"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/filter-by-natural-language?query=invalid query",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "filter-by-natural-language"],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "invalid query"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"Unable to parse natural language query\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "DELETE String - Success",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/racecar",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "racecar"]
+        }
+      },
+      "response": [
+        {
+          "name": "No Content",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/racecar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "racecar"]
+            }
+          },
+          "status": "No Content",
+          "code": 204,
+          "header": []
+        }
+      ]
+    },
+    {
+      "name": "DELETE String - Not Found",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/strings/nonexistent",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "strings", "nonexistent"]
+        }
+      },
+      "response": [
+        {
+          "name": "Not Found",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/strings/nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "strings", "nonexistent"]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"error\": \"String not found\"\n}"
+        }
+      ]
+    }
+  ]
+}
