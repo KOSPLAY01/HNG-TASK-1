@@ -100,7 +100,7 @@ npm start
 ## API DOCS 
 
 Postman API Documentation Link 
-``
+`https://documenter.getpostman.com/view/41544053/2sB3QRmmbE`
 
 
 
